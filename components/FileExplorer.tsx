@@ -39,7 +39,6 @@ import { useI18n } from "@/hooks/useI18n";
 import type { MessageKey, Translate } from "@/lib/i18n/types";
 import { errorMessage } from "@/lib/errors";
 import { copyText } from "@/lib/clipboard";
-import { downloadFileInPage } from "@/lib/file-download";
 import { buildAtMentionText } from "@/lib/file-fuzzy";
 import { createFolder, deleteFileEntry, FILE_ENTRY_DRAG_MIME, fileEntryDragData, moveFileEntry } from "@/lib/file-manage-client";
 /** Why a listed entry is normally left out; only listings with `hidden=1` report it. */
@@ -1548,10 +1547,10 @@ export const FileExplorer = forwardRef<FileExplorerHandle, Props>(function FileE
         );
       },
       onDownload: (target) => {
-        const url = `/api/files/${encodeFilePathForApi(target.fullPath)}?type=download`;
-        void downloadFileInPage(url, target.name).catch((error) => {
-          console.error("file download failed", error);
-        });
+        const link = document.createElement("a");
+        link.href = `/api/files/${encodeFilePathForApi(target.fullPath)}?type=download`;
+        link.download = target.name;
+        link.click();
       },
       fileManager,
       onRevealFailure: (failure) => notify({ message: failure }),
